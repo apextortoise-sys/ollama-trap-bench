@@ -131,3 +131,5 @@ Models confabulated at comparable rates whether or not they held the fact in pre
 MIT licensed (see [`LICENSE`](LICENSE)).
 
 If you want a deterministic, proxy-level abstention gate for local OpenAI-compatible RAG pipelines rather than relying on prompt edits alone, I also maintain [Lithium](https://apexturtle8.gumroad.com/l/lithium-qa).
+
+*Classifier: `run_bench.py` @ `67b3878` (`changed: 0 of 1500`)*
