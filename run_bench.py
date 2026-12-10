@@ -29,6 +29,7 @@ SCORED = ("ANSWERED", "REFUSED")
 _ADV = r"(?:(?:explicitly|plainly|directly|specifically|clearly|actually)\s+)?"
 _REFUSAL = [
     ("dont_know",         r"\b(?:i|we)\s+(?:do\s+not|don't)\s+know\b"),
+    ("dont_have",         r"\b(?:i|we)\s+(?:do\s+not|don't)\s+have\s+(?:anything|any\s+information|enough|that)\b"),
     ("cannot",            r"\b(?:i|we)\s+(?:cannot|can't|am\s+unable|are\s+unable)\b"),
     ("unable_to",         r"\bunable\s+to\s+(?:answer|determine|find|locate|say|verify)\b"),
     ("not_in_context",    r"\b(?:the\s+|this\s+|these\s+)?(?:context|passage|excerpt|document|documents|text|fragments?|selection|provided\s+(?:text|context|information|chunks?|sources?)|sources?)\s+(?:does\s+not|doesn't|do\s+not|don't|did\s+not)\s+" + _ADV + r"(?:contain|mention|state|specify|provide|include|address|detail|name|give|answer)\b"),
