@@ -1,0 +1,8 @@
+__pycache__/
+*.pyc
+plumbing*.jsonl
+baseline*.json
+results_lithium.jsonl
+results_n50.jsonl
+results_n50_summary.txt
+lithium_bench_data/
