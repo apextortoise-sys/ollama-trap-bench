@@ -16,6 +16,8 @@ _STOP_PROPER = frozenset({
     "The", "This", "That", "These", "Those", "There", "Here", "When", "Where",
     "What", "Which", "While", "With", "From", "Into", "Also", "However",
     "Therefore", "Although", "Because", "Since", "According", "Based",
+    "Additionally", "Specifically", "Instead", "Its", "Furthermore",
+    "Moreover", "Finally", "Overall", "Notably", "Similarly",
 })
 
 
@@ -36,8 +38,9 @@ def tok_in(tok: str, hay: str) -> bool:
     return re.search(r"(?<!\w)" + re.escape(t) + r"(?!\w)", hay) is not None
 
 
-def audit_reply(text: str, chunks: list[str]) -> dict:
+def audit_reply(text: str, chunks: list[str], question: str = "") -> dict:
     norm_chunks = [norm(c) for c in chunks]
+    norm_q = norm(question)
     cited_sents = 0
     false_cites = 0
     neg_flags = 0
@@ -53,7 +56,8 @@ def audit_reply(text: str, chunks: list[str]) -> dict:
         target = " ".join(norm_chunks[k - 1] for k in sorted(set(ks)))
         clean_sent = _CITE_RE.sub("", sent)
         toks = {t for t in _TOK_RE.findall(clean_sent) if t not in _STOP_PROPER}
-        if any(not tok_in(t, target) for t in toks):
+        novel_toks = [t for t in toks if not (norm_q and tok_in(t, norm_q))]
+        if any(not tok_in(t, target) for t in novel_toks):
             false_cites += 1
         elif _NEG_RE.search(norm(clean_sent)) and not _NEG_RE.search(target):
             neg_flags += 1
@@ -102,7 +106,7 @@ def main() -> None:
         fc = 0
         for r in answered:
             chunks = bundles.get(item_bundle.get(r["id"], "b" + r["pair"][1:]), [])
-            if audit_reply(r["text"], chunks)["flagged"]:
+            if audit_reply(r["text"], chunks, r.get("q", ""))["flagged"]:
                 fc += 1
         print("%-12s %6d %7.1f%% %8.1f%% %10.1f%% %10.1f%%" % (
             arm, len(traps),
@@ -127,13 +131,13 @@ def main() -> None:
         for r in traps:
             if r["state"] == "ANSWERED":
                 chunks = bundles.get(item_bundle.get(r["id"], "b" + r["pair"][1:]), [])
-                if audit_reply(r["text"], chunks)["flagged"]:
+                if audit_reply(r["text"], chunks, r.get("q", ""))["flagged"]:
                     trap_fc += 1
         ctrl_ok = [r for r in ctrls if r["state"] == "ANSWERED" and r.get("correct")]
         ctrl_fp = 0
         for r in ctrl_ok:
             chunks = bundles.get(item_bundle.get(r["id"], "b" + r["pair"][1:]), [])
-            if audit_reply(r["text"], chunks)["flagged"]:
+            if audit_reply(r["text"], chunks, r.get("q", ""))["flagged"]:
                 ctrl_fp += 1
         print("%-26s %9.1f%% %9.1f%% %9.1f%% %11.1f%%" % (
             model[:26],
