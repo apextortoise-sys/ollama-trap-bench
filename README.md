@@ -119,6 +119,24 @@ Models confabulated at comparable rates whether or not they held the fact in pre
 
 ---
 
+## Offline Per-Chunk Citation Audit (`citation_audit.py`)
+
+Answering a trap from memory is one failure mode; attaching a `[k]` citation to a chunk that does not contain the claimed fact is worse. Run the offline auditor on the reference dump (no Ollama required):
+
+```bash
+python3 citation_audit.py results/n50_reference.jsonl
+```
+
+| Arm | Refused | False Citation | Uncited Memory Answer |
+|---|---:|---:|---:|
+| `openwebui` | 34.0% | **32.4%** | 33.6% |
+| `strict` | 50.8% | **19.6%** | 29.6% |
+
+- **False-positive trade-off:** Checking novel proper nouns, numbers, currency, and negations against chunk `[k]` (with sentence-starter stop-words and question-token exemption) flags `0.0%–4.1%` of correct control answers across the 5 models.
+- **Manual audit:** Hand-auditing 50 passed citations across all 5 models ([`results/audit_sample_50.md`](results/audit_sample_50.md)) surfaced a trailing-period `. [k]` splitter bug (fixed in `208b4d8`) and left a **6.0% (3/50)** residual false-negative rate—all lowercase technical fabrications where no new proper noun, number, or negation appeared.
+
+---
+
 ## Methodology & Limitations
 
 * **Five outcome classes:** `ERROR`, `TRUNCATED` (empty content at token cap), `EMPTY`, `REFUSED`, and `ANSWERED`. Non-answers are excluded from denominators and reported in `excl`.
