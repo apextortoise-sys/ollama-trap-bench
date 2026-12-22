@@ -45,7 +45,8 @@ def audit_reply(text: str, chunks: list[str], question: str = "") -> dict:
     false_cites = 0
     neg_flags = 0
 
-    for sent in [s.strip() for s in _SENT_RE.split((text or "").strip()) if s.strip()]:
+    fixed_text = re.sub(r"([.!?])\s*((?:\[\d+\]\s*)+)", r" \2\1", (text or "").strip())
+    for sent in [s.strip() for s in _SENT_RE.split(fixed_text) if s.strip()]:
         ks = [int(m.group(1)) for m in _CITE_RE.finditer(sent)]
         if not ks:
             continue
