@@ -151,3 +151,13 @@ MIT licensed (see [`LICENSE`](LICENSE)).
 If you want a deterministic, proxy-level abstention gate for local OpenAI-compatible RAG pipelines rather than relying on prompt edits alone, I also maintain [Lithium](https://apexturtle8.gumroad.com/l/lithium-qa).
 
 *Classifier: `run_bench.py` @ `67b3878` (`changed: 0 of 1500`)*
+
+## Out-of-Sample Audit & Known Lexical Boundaries
+
+- **Out-of-sample manual audit (`results/audit_sample_50_oos.md`, `seed=99`):** Reviewing 48 unseen `strict`-arm passed citations across all 5 models yielded **3/48 (6.25%)** `FALSE_CITE` misses—consistent with the 6.0% (3/50) in-sample rate.
+- **Documented boundary tests (`tests/test_modality_boundary.py`):** Explicitly pins two known limits of zero-dependency lexical checking where NLI / entailment verification is required:
+  1. **Proposed vs. confirmed modality:** A chunk stating a change is *"under consideration"* passes a lexical check for the confirmed claim when the key entity appears verbatim.
+  2. **False-premise question echoing:** Exempting question tokens (`Q`) prevents false alarms on valid controls, but allows a model to echo an ungrounded premise from `Q` alongside a `[k]` citation.
+- **Evaluated-and-rejected heuristics (kept default zero-dependency):**
+  - *Rare-word Zipf rule (`wordfreq`, `Zipf < 3.0`):* Caught 4 technical confabulations (`quadratic`, `adrenocorticotropic`) at the cost of 4 false alarms (1 control FP + 3 benign paraphrases in abstentions), with a steep FP cliff at `Zipf < 3.5` (6.0% `ctrl_fp`).
+  - *Narrowed `Q`-exemption (requiring entities/numbers from `Q` in chunk `[k]`):* Caught both OOS question-leak misses (+12 trap flags) but tripled `ctrl_fp` from **2.8% → 9.2%** (23/250).
